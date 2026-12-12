@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 
 export default defineConfig(({ mode }) => ({
+  resolve: { preserveSymlinks: true, dedupe: ['@babylonjs/core', '@babylonjs/gui'] },
   server: {
     ...(process.env.HTTPS && {
       https: {

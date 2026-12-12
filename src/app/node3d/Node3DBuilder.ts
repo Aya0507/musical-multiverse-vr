@@ -1,4 +1,6 @@
 import { Node3DInstance } from "../../node3d/instance/Node3DInstance.ts";
+import { stageCatalog } from '../../stages/stageCatalog';
+import { createStageFactory } from '../../stages/StageN3D';
 import { Node3D, Node3DFactory, Node3DGUI } from "../../node3d/Node3D";
 import { OscillatorN3DFactory } from "../../node3d/subs/OscillatorN3D.ts";
 import { Node3dManager } from "./Node3dManager.ts";
@@ -79,6 +81,7 @@ export class Node3DBuilder {
      * Some of the valid kinds of Node3D.
      */
     FACTORY_KINDS = [
+        ...stageCatalog.map(entry => `stage:${entry.id}`),
         "audiooutput", "oscillator", "maracas", "handmaracas", "livepiano", "notesbox", "pianoroll", "drumkit", "wamsampler", "drumsampler", "pro54michel", "butterchurn", "screen", "box_screen", "sphere_screen", "cylinder_screen", "isf_shader", "spectrum_bars", "oscilloscope", "spectogram", "livegain",
         "hyperkeyboard", "drumplatekit", "automation_controller", "the_cube", "harp", "large_harp", "voice", "gaze", "sequencer12", "sequencer16", "audio_plaque", "superformula", "superformula3d", "fluid_field", "rain_plinko", "ai_composer", "ai_composer_improv", "ai_composer_drums", "ai_composer_basic", "ai_composer_vae",
         "plaque", "randomizer", "chest", "timer",
@@ -100,6 +103,10 @@ export class Node3DBuilder {
 
     private async createFactories(kind: string): Promise<Node3DFactory<Node3DGUI, Node3D> | null> {
         if (!kind || kind.trim() === "") return null;
+        if (kind.startsWith('stage:')) {
+            const entry = stageCatalog.find(item => item.id === kind.slice(6));
+            return entry ? createStageFactory(entry) : null;
+        }
 
         // Dynamic with the code as kind
         if (kind.startsWith("desc:")) {
@@ -301,8 +308,8 @@ export class Node3DBuilder {
                 const factory = await this.getFactory(kind)
                 if (!factory) return null
 
-                const renderer = await this.renderer.get()
-                const url = await renderer.render(factory)
+                const stage = kind.startsWith('stage:') ? stageCatalog.find(item => item.id === kind.slice(6)) : null;
+                const url = stage ? stage.thumbnail : await (await this.renderer.get()).render(factory)
 
                 const uv = await this.atlas.add(url)
                 return { url, uv }

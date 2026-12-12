@@ -25,7 +25,7 @@ export class BoundingBox {
 
     public on_move = ()=>{}
 
-    constructor(private draggable: B.AbstractMesh) {
+    constructor(private draggable: B.AbstractMesh, options: { placeInFront?: boolean } = {}) {
 
         // Create the bounding box
         let w = this.draggable.getBoundingInfo().boundingBox.extendSizeWorld.x * 2
@@ -55,9 +55,10 @@ export class BoundingBox {
         this.boundingBox.visibility = 0
         this.boundingBox.isPickable = true
         this.boundingBox.checkCollisions = false
-        this.positionBoundingBoxInFrontOfPlayer()
-
-        this.boundingBox.rotation.x = -Math.PI / 6
+        if(options.placeInFront ?? true) {
+            this.positionBoundingBoxInFrontOfPlayer()
+            this.boundingBox.rotation.x = -Math.PI / 6
+        }
 
         this.boundingBox.rotationQuaternion = B.Quaternion.FromEulerVector(this.boundingBox.rotation)
 

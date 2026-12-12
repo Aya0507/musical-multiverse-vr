@@ -601,11 +601,14 @@ export class Node3DInstance implements Synchronized {
 
         // Get previous data to copy back
         const isLocked = this.bounding_box?.isLocked ?? false
+        const rebuilding = this.bounding_box !== null
 
         // A box thrown away while it was held is a hold that ends: said, so nobody is left carrying
         // a node the world no longer gives it.
         if(this.bounding_box?.holdable.isDragging) this.onRelease.notifyObservers([])
 
+        // Preserve the model before disposing its old parent hitbox.
+        this.root_transform.setParent(null)
         this.bounding_box?.dispose()
 
         // Get bounds
@@ -642,7 +645,7 @@ export class Node3DInstance implements Synchronized {
         )
         this.enclosing_box!.position.copyFrom(this.root_box.position)
 
-        this.bounding_box = new BoundingBox(this.root_box)
+        this.bounding_box = new BoundingBox(this.root_box, { placeInFront: !rebuilding })
         this.bounding_box.isLocked = isLocked
 
         // On position change

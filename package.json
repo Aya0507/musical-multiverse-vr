@@ -13,7 +13,12 @@
     "preview": "vite preview",
     "docs": "typedoc",
     "update_package_locks": "npm i --package-lock-only; pnpm import",
-    "nodeapi": "node scripts/nodeapi.mjs"
+    "nodeapi": "node scripts/nodeapi.mjs",
+    "stages:catalog": "node scripts/generate-stages.mjs",
+    "predev": "npm run stages:catalog",
+    "prebuild": "npm run stages:catalog",
+    "dev:desktop": "node scripts/start-aya-desktop.mjs",
+    "test:stages:browser": "node --test tests/stages/wam-stage.browser.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
@@ -45,6 +50,7 @@
     "y-protocols": "^1.0.6",
     "y-utility": "^0.1.4",
     "y-webrtc": "^10.3.0",
-    "yjs": "^13.6.24"
+    "yjs": "^13.6.24",
+    "@aya/stage-kit": "file:../hyppolite-publication-aya/packages/stage-kit"
   }
 }

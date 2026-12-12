@@ -1,3 +1,4 @@
+import { GROUND_HEIGHT } from '../app/SceneManager';
 import { Observable, Scene } from "@babylonjs/core"
 import { Button, Container, Control, Image, InputText, Rectangle, ScrollViewer, StackPanel, TextBlock, VirtualKeyboard } from "@babylonjs/gui"
 import { Node3dManager } from "../app/node3d/Node3dManager"
@@ -240,6 +241,7 @@ export class ShopMenu extends AbstractMenu {
                 allEntries = entries
 
                 const menus = {
+                    Stages: { Stages: [] },
                     Video: {
                         Generator: [],
                         Effect: [],
@@ -273,6 +275,7 @@ export class ShopMenu extends AbstractMenu {
                                     console.log("::", kind, tags)
 
                     const target = [] as string[][]
+                    if (tags.includes('stage')) target.push(menus.Stages.Stages)
 
                     if (tags.includes("consumer") && !tags.includes("visualizer")) target.push(menus.Output.Output)
 
@@ -436,7 +439,22 @@ export class ShopMenu extends AbstractMenu {
             this.spawnedThisOpen = true
             this.onItemSelected.notifyObservers(kind)
             this.hide()
-            Node3dManager.getInstance().addNode3d(kind, this._plane.absolutePosition.clone())
+            void Node3dManager.getInstance().addNode3d(kind, this._plane.absolutePosition.clone()).then(node => {
+                if (!node || !kind.startsWith('stage:')) return;
+                const box = node.boundingBoxMesh;
+                box.rotationQuaternion?.set(0,0,0,1);
+                box.rotation.setAll(0);
+                box.computeWorldMatrix(true);
+                const position = box.absolutePosition.clone();
+                position.y += GROUND_HEIGHT - box.getBoundingInfo().boundingBox.minimumWorld.y;
+                box.setAbsolutePosition(position);
+                box.computeWorldMatrix(true);
+                node.updatePosition();
+            }).catch(error => {
+                console.error('Could not create shop item', kind, error);
+                this.spawnedThisOpen = false;
+                this.show();
+            })
         })
 
         container.addControl(previewFrame)
