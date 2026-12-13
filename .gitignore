@@ -34,3 +34,4 @@ server-config/data
 .env
 # generated Node3D API declarations
 /nodeapi/
+/tests/stages/results/

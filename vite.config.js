@@ -1,14 +1,19 @@
 import { defineConfig } from 'vite'
 import fs from 'fs'
 import path from 'path'
+import { fileURLToPath } from 'node:url'
+import { stageBabylonDependencies } from './scripts/stage-babylon-deps.mjs'
+const projectRoot=path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig(({ mode }) => ({
   resolve: { preserveSymlinks: true, dedupe: ['@babylonjs/core', '@babylonjs/gui'] },
   server: {
+    // Catalogs are generated in one batch, then refreshed explicitly in the browser.
+    watch: { ignored: ['**/public/assets/stages/**'] },
     ...(process.env.HTTPS && {
       https: {
-        key: fs.readFileSync(path.resolve(__dirname, 'localhost.key')),
-        cert: fs.readFileSync(path.resolve(__dirname, 'localhost.crt')),
+        key: fs.readFileSync(path.resolve(projectRoot, 'localhost.key')),
+        cert: fs.readFileSync(path.resolve(projectRoot, 'localhost.crt')),
       }
     }),
     host: true,
@@ -48,11 +53,13 @@ export default defineConfig(({ mode }) => ({
     global: 'globalThis',
   },
   optimizeDeps: {
-    exclude: ['@babylonjs/havok'],
+    // Keep the shared local library live during development, including its storage subpath.
+    exclude: ['@babylonjs/havok', '@aya/stage-kit', '@aya/stage-kit/storage'],
     // Pré-bundle des SOUS-MODULES Magenta (pas le barrel complet qui tire
     // l'audio → OfflineAudioContext, incompatible worker) + TF.js + backend
     // WASM. Leur format mixte ESM/CJS exige le pré-bundling esbuild.
     include: [
+      ...stageBabylonDependencies(projectRoot),
       '@magenta/music/esm/music_rnn',
       '@magenta/music/esm/music_vae',
       '@magenta/music/esm/core/sequences',

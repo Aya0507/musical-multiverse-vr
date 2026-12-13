@@ -70,7 +70,7 @@ test('shop stage: catalog, creation, rebuild, transform and disposal',{timeout:2
   });
   const {capture,...metrics}=result;console.log('STAGE_RESULT',metrics);
   if(process.env.AYA_STAGE_CAPTURE)await writeFile(process.env.AYA_STAGE_CAPTURE,Buffer.from(capture.split(',')[1],'base64'));
-  assert.ok(result.count>10);assert.ok(Math.abs(result.floor+1.5)<.05);
+  assert.ok(result.count>10&&result.count<150,'Static stage/band meshes must be merged');assert.ok(Math.abs(result.floor+1.5)<.05);
   assert.equal(result.survived,true);assert.equal(result.preserved,true);assert.equal(result.moved,true);assert.equal(result.resized,true);assert.equal(result.disposed,true);
  }finally{await browser.close();}
 });

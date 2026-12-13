@@ -36,6 +36,7 @@ import { ToolSystem } from "./tool/ToolSystem.ts";
 import { XRPlatform } from "./platform/XRPlatform.ts";
 import { choosePlatform } from "./platform/menu/PlatformMenu.ts";
 import { AudioLifecycle } from "./AudioLifecycle.ts";
+import { attachStagePanel } from '../stages/attachStagePanel';
 
 /**
  * The audio buffer asked of the browser, in seconds. The default ("interactive") gave 4 ms on the
@@ -320,6 +321,7 @@ export class App {
         })
 
         MenuSystem.getInstance().showMessage("Welcome to the Musical Multiverse VR!", "white")
+        attachStagePanel();
         report("Session scene ready")
 
     }

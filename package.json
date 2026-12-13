@@ -18,7 +18,7 @@
     "predev": "npm run stages:catalog",
     "prebuild": "npm run stages:catalog",
     "dev:desktop": "node scripts/start-aya-desktop.mjs",
-    "test:stages:browser": "node --test tests/stages/wam-stage.browser.mjs"
+    "test:stages:browser": "node --test --test-concurrency=1 tests/stages/wam-stage.browser.mjs tests/stages/wam-persistence.browser.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",

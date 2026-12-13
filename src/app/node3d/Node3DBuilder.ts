@@ -105,7 +105,8 @@ export class Node3DBuilder {
         if (!kind || kind.trim() === "") return null;
         if (kind.startsWith('stage:')) {
             const entry = stageCatalog.find(item => item.id === kind.slice(6));
-            return entry ? createStageFactory(entry) : null;
+            return entry ? createStageFactory(entry) : /^[a-z0-9_-]{1,80}$/.test(kind.slice(6))
+                ? createStageFactory({id:kind.slice(6),name:'Modèle en attente',source:'',thumbnail:''}) : null;
         }
 
         // Dynamic with the code as kind

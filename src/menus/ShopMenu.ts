@@ -1,4 +1,4 @@
-import { GROUND_HEIGHT } from '../app/SceneManager';
+import { placeStageOnGround } from '../stages/placeStage';
 import { Observable, Scene } from "@babylonjs/core"
 import { Button, Container, Control, Image, InputText, Rectangle, ScrollViewer, StackPanel, TextBlock, VirtualKeyboard } from "@babylonjs/gui"
 import { Node3dManager } from "../app/node3d/Node3dManager"
@@ -441,15 +441,7 @@ export class ShopMenu extends AbstractMenu {
             this.hide()
             void Node3dManager.getInstance().addNode3d(kind, this._plane.absolutePosition.clone()).then(node => {
                 if (!node || !kind.startsWith('stage:')) return;
-                const box = node.boundingBoxMesh;
-                box.rotationQuaternion?.set(0,0,0,1);
-                box.rotation.setAll(0);
-                box.computeWorldMatrix(true);
-                const position = box.absolutePosition.clone();
-                position.y += GROUND_HEIGHT - box.getBoundingInfo().boundingBox.minimumWorld.y;
-                box.setAbsolutePosition(position);
-                box.computeWorldMatrix(true);
-                node.updatePosition();
+                placeStageOnGround(node,this.scene,true);
             }).catch(error => {
                 console.error('Could not create shop item', kind, error);
                 this.spawnedThisOpen = false;
